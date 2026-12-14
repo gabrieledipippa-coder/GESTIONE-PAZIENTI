@@ -202,8 +202,8 @@
         </svg>
         <span>Apri entrambi i link</span>
       </button>
-      <button type="button" id="demo-btn" class="touch-btn w-full min-h-[48px] rounded-2xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold px-4 py-2.5 text-sm flex items-center justify-center gap-2 cursor-pointer focus:outline-none focus:ring-4 focus:ring-slate-300/50">
-        <span>Compila con 2 link di esempio</span>
+      <button type="button" id="restore-links-btn" class="touch-btn w-full min-h-[48px] rounded-2xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold px-4 py-2.5 text-sm flex items-center justify-center gap-2 cursor-pointer focus:outline-none focus:ring-4 focus:ring-slate-300/50">
+        <span>Ripristina i link dei moduli</span>
       </button>
     </section>
 
@@ -253,8 +253,14 @@
     let toastTimeoutId = null;
 
     const defaultState = {
-      1: { label: '', url: '' },
-      2: { label: '', url: '' },
+      1: {
+        label: 'Modulo Google 1',
+        url: 'https://docs.google.com/forms/d/e/1FAIpQLSdKSQDCU9cYK_4Lp9VgO7Bs-eKgE85WiaWoeIT8vdA37jAKFQ/viewform'
+      },
+      2: {
+        label: 'Modulo Google 2',
+        url: 'https://docs.google.com/forms/d/e/1FAIpQLSdKdHwkEb-eTCZGgYIVc_NwOsC9RNOEZvNLYLeXuosAIfqMdA/viewform'
+      },
       quickMode: false
     };
 
@@ -271,12 +277,12 @@
         const parsed = JSON.parse(raw);
         return {
           1: {
-            label: typeof parsed?.[1]?.label === 'string' ? parsed[1].label : '',
-            url: typeof parsed?.[1]?.url === 'string' ? parsed[1].url : ''
+            label: typeof parsed?.[1]?.label === 'string' ? parsed[1].label : defaultState[1].label,
+            url: typeof parsed?.[1]?.url === 'string' ? parsed[1].url : defaultState[1].url
           },
           2: {
-            label: typeof parsed?.[2]?.label === 'string' ? parsed[2].label : '',
-            url: typeof parsed?.[2]?.url === 'string' ? parsed[2].url : ''
+            label: typeof parsed?.[2]?.label === 'string' ? parsed[2].label : defaultState[2].label,
+            url: typeof parsed?.[2]?.url === 'string' ? parsed[2].url : defaultState[2].url
           },
           quickMode: Boolean(parsed?.quickMode)
         };
@@ -656,11 +662,11 @@
         });
       }
 
-      const demoBtn = document.getElementById('demo-btn');
-      if (demoBtn) {
-        demoBtn.addEventListener('click', () => {
-          state[1] = { label: 'Fascicolo Sanitario', url: 'https://www.fascicolosanitario.gov.it' };
-          state[2] = { label: 'Istituto Superiore Sanità', url: 'https://www.iss.it' };
+      const restoreLinksBtn = document.getElementById('restore-links-btn');
+      if (restoreLinksBtn) {
+        restoreLinksBtn.addEventListener('click', () => {
+          state[1] = { ...defaultState[1] };
+          state[2] = { ...defaultState[2] };
           saveState(state);
           [1, 2].forEach((slot) => {
             const labelEl = document.getElementById(`label-${slot}`);
@@ -669,7 +675,7 @@
             if (urlEl) urlEl.value = state[slot].url;
             syncSlotUI(slot, state);
           });
-          showToast('info', 'Inseriti 2 link di esempio pronti all\'uso.');
+          showToast('success', 'I link dei moduli sono stati ripristinati.');
         });
       }
     });
